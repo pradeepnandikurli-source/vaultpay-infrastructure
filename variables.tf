@@ -1,3 +1,7 @@
+variable "project_name" {
+  description = "Project name used for resource naming and tags"
+  type        = string
+}
 variable "vpc_cidr" {
     description = "The CIDR block for the VPC "
     type = string 

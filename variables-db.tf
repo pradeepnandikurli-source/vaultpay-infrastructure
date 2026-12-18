@@ -1,0 +1,32 @@
+variable "db_name"{
+
+description = "The name of the db to create in RDS instance"
+
+}
+
+variable "db_username"{
+description = "The master username for the RDS DB"
+type = string
+}
+
+
+variable "multi_az"{
+description = "Whether to deploy the RDS instance across multiple availablity zones"
+type = bool
+}
+
+variable "backup_retention_period"{
+description = "Number of days to retain automated backups"
+type = number
+}
+
+variable "deletion_protection"{
+description = "Whether deletion protection is enabled on the RDS instance"
+type = bool
+}
+
+variable "skip_final_snapshot"{
+description = "Whether to skip the final snapshot when the instance is destroyed"
+type = bool
+}
+
