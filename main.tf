@@ -105,3 +105,80 @@ resource "aws_iam_instance_profile" "app" {
       Project = var.project_name
 }
 }
+
+resource "aws_security_group" "alb" {
+  name        = "${var.project_name}-alb-sg"
+  description = "Allow inbound HTTP from thr internet to the Vaultpay ALB"
+  vpc_id      = module.vpc.vpc_id
+
+  ingress {
+    description = "HTTP from anywhwere"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "All outbound (ALB to targets)"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name    = "${var.project_name}-alb-sg"
+    Project = var.project_name
+  }
+}
+
+resource "aws_alb" "app" {
+name    = "${var.project_name}-alb"
+load_balancer_type = "application"
+internal   = false
+security_groups = [aws_security_group.alb.id]
+subnets        = module.vpc.public_subnet_ids
+
+tags = {
+  Name = "${var.project_name}-alb"
+  Project = var.project_name
+  }
+}
+
+
+resource "aws_lb_target_group" "app" {
+  name     = "${var.project_name}-tg"
+  target_type = "instance"
+  vpc_id = module.vpc.vpc_id
+  port     = 80
+  protocol = "HTTP"
+
+health_check {
+  path       = "/health"
+  matcher   = "200"
+  protocol  = "HTTP"
+  interval   = 30
+  timeout    = 5
+  healthy_threshold = 2
+  unhealthy_threshold =  3
+}
+
+  tags = {
+  Name = "${var.project_name}-tg"
+  Project = var.project_name
+  }
+}
+
+
+resource "aws_lb_listener" "http" {
+  load_balancer_arn = aws_alb.app.arn
+  port = 80
+  protocol = "HTTP"
+
+
+default_action {
+  type    =  "forward"
+  target_group_arn = aws_lb_target_group.app.arn
+  }
+}
