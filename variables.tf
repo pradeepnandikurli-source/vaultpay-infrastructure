@@ -72,3 +72,9 @@ variable "s3_force_destroy" {
   type        = bool
   default = false
 }
+
+variable "image_tag" {
+  description = "Tag of the Vaultpay container iamge in ECR that the launch template tells instance to pull"
+  type        = string
+  default = "latest"
+}
