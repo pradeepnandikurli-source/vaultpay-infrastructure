@@ -62,6 +62,8 @@ variable "skip_final_snapshot" {
   type        = bool
 }
 
+
+#Application--------------------
 variable "ecr_force_delete" {
   description = "When true, terraform destroy will delete the ECR repository even if it contains images "
   type        = bool
